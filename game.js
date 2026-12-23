@@ -3,10 +3,45 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d'), sheet = new Image()
 sheet.src = 'assets/treats.webp'
 const ginger = new Image()
 ginger.src = 'assets/ginger.webp'
+const cheer = new Image(), surprise = new Image()
+cheer.src = 'assets/cheer.webp'
+surprise.src = 'assets/surprise.webp'
+
+// Clip the two supplied stills to the character in source coordinates.
+const outline = new Path2D(`
+ M161 102 C163 94 136 82 136 51 C136 20 156 1 184 1
+ C216 1 238 20 237 52 Q236 83 209 98 L210 101
+ Q234 99 250 76 C261 58 270 52 284 62 Q301 74 292 91
+ Q283 109 242 137 Q235 141 240 154 Q259 221 250 244
+ L244 299 Q240 325 209 320 Q187 319 192 293
+ L207 228 Q202 222 199 238 L178 312 Q173 332 145 323
+ Q119 318 125 294 L145 237 Q151 169 147 151
+ C124 138 86 121 72 94 Q66 80 81 67 Q98 53 114 77
+ Q135 110 161 102 Z`)
+const startledHead = new Path2D(`M118 156 C119 90 163 53 225 53
+ C285 53 331 96 332 168 C334 225 299 270 230 273
+ C151 275 118 231 118 156 Z`)
+function drawCookie(context,size,missed){
+ context.scale(size/326,size/326)
+ context.translate(-186,-163)
+ context.save()
+ context.clip(outline)
+ context.drawImage(cheer,0,0)
+ context.restore()
+ if(missed){
+  context.translate(186,51)
+  context.scale(.49,.49)
+  context.translate(-225,-162)
+  context.clip(startledHead)
+  context.drawImage(surprise,0,0)
+ }
+}
+const hamlet = new Image()
+hamlet.src = 'assets/island.webp'
 const island = new Image()
 island.src = 'assets/grove.webp'
 const boxes = [
- [48,6,343,586],[428,6,343,586],[810,6,351,586],
+ null,[428,6,343,586],[810,6,351,586],
  [43,28,248,310],[327,55,289,271],[644,36,271,292],[1004,29,204,309],
  [19,357,293,282],[338,348,267,294],[638,373,282,257],[943,363,288,273],
  [20,680,294,233],[318,688,312,205],[662,642,229,300],[945,664,283,257],
@@ -31,12 +66,16 @@ function resize(){
 resize()
 onresize=resize
 function sprite(i,x,y,size,angle=0,context=ctx){
- const [sx,sy,sw,sh]=boxes[i], k=size/Math.max(sw,sh)
  context.save()
  context.translate(x,y)
  context.rotate(angle)
- if(i<3)context.translate(size*.04,0)
- context.drawImage(i<3?ginger:sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
+ if(i===0){
+  drawCookie(context,size,context===ctx&&mode==='play'&&missTime>0)
+ }else{
+  const [sx,sy,sw,sh]=boxes[i], k=size/Math.max(sw,sh)
+  if(i<3)context.translate(size*.04,0)
+  context.drawImage(i<3?ginger:sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
+ }
  context.restore()
 }
 function icon(id){
@@ -71,6 +110,7 @@ $('#sound').onclick=()=>{
  chime([660,880])
 }
 const goals=[8,12,16], dialog=$('dialog')
+let missTime=0
 let mode='title', best=0, points, level, eaten, combo, x, target, spawn, form, timer, bounce, drops, effects, message, keys=new Set()
 try{best=Number(localStorage.cookieBest)||0}catch{}
 function hud(){
@@ -89,7 +129,7 @@ function hud(){
 hud()
 function say(s,time=1.6){$('#notice').textContent=s;message=time}
 function start(){
- dialog.close();mode='play';points=level=eaten=combo=form=timer=bounce=spawn=0
+ dialog.close();mode='play';points=level=eaten=combo=form=timer=bounce=missTime=spawn=0
  bag.length=0
  x=.5;target=null;drops=[];effects=[];keys.clear()
  say('스테이지 1');hud();chime([523,659,784,1047])
@@ -125,6 +165,7 @@ onblur=()=>{if(mode==='play')menu()}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);target=e.clientX/w}
 canvas.onpointermove=e=>{if(e.buttons)target=e.clientX/w}
 function catchItem(d){
+ missTime=0
  const bad=d.id===8
  let text
  if(bad){
@@ -228,6 +269,7 @@ function update(dt){
  x=Math.max(edge,Math.min(1-edge,x))
  if((timer-=dt)<=0)form=0
  if((message-=dt)<=0)say('',0)
+ missTime=Math.max(0,missTime-dt)
  bounce=Math.max(0,bounce-dt)
  if((spawn-=dt)<=0){
   drops.push({id:Math.random()<.13+level*.035&&eaten>0?8:nextTreat(),x:.08+Math.random()*.84,y:-.06})
@@ -241,7 +283,7 @@ function update(dt){
   }else if(d.y>1.06)drops.splice(i,1)
   else if(d.y>.893+unit*.39/h&&!d.missed){
    d.missed=true
-   if(d.id!==8)combo=0
+   if(d.id!==8){combo=0;if(!form)missTime=.45}
   }
  }
  effects=effects.filter(e=>(e.t+=dt)<.85)
@@ -255,21 +297,116 @@ function title(t){
  shadow(w/2,center+height*.49,width*.44)
  ctx.drawImage(island,(w-width)/2,center-height/2,width,height)
  const size=height*.81
- sprite(4,w/2-width*.215,center-height*.48+4*Math.sin(t*2),width*.113,-.32)
- sprite(7,w/2+width*.216,center-height*.48+4*Math.cos(t*2),width*.10,.22)
+ sprite(4,w/2-width*.235,center-height*.48+4*Math.sin(t*2),width*.113,-.32)
+ sprite(7,w/2+width*.236,center-height*.48+4*Math.cos(t*2),width*.10,.22)
  shadow(w*.5,feet,size*.35)
  sprite(0,w*.5,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
 }
-function game(t){
- const bank=Math.min(w*1.12,h*.94)
+function winterSky(t){
  ctx.save()
- ctx.globalAlpha=.45
- const height=bank*island.height/island.width
- ctx.drawImage(island,(w-bank)/2,h-height*.67,bank,height)
+ // Rounded clouds at the edges leave the centre clear for treats.
+ const scale=Math.min(w*.24,h*.18)
+ for(const [side,y] of [[0,.30],[1,.43],[0,.56]]){
+  ctx.save()
+  ctx.translate(side*w+Math.sin(t*.23+y*26)*scale*.1,h*y)
+  ctx.scale(scale*(side?-1:1),scale)
+  const cloud=ctx.createLinearGradient(0,-.42,0,.14)
+  cloud.addColorStop(0,'#fffffffa')
+  cloud.addColorStop(1,'#e4f7ff88')
+  ctx.fillStyle=cloud
+  ctx.beginPath()
+  ctx.moveTo(-.2,.12)
+  ctx.bezierCurveTo(-.4,-.24,-.1,-.39,.09,-.28)
+  ctx.bezierCurveTo(.22,-.58,.65,-.42,.61,-.16)
+  ctx.bezierCurveTo(.92,-.23,1,.14,.75,.14)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+ }
+ const span=Math.min(w*.37,450)
+ const sag=Math.min(h*.11,88)
+ ctx.lineWidth=2
+ ctx.strokeStyle='#347566'
+ for(const side of [0,1]){
+  ctx.save()
+  ctx.translate(w*side,0)
+  if(side)ctx.scale(-1,1)
+  ctx.beginPath()
+  ctx.moveTo(0,sag)
+  ctx.quadraticCurveTo(span*.5,sag*1.7,span,-10)
+  ctx.stroke()
+  const count=Math.max(4,Math.round(span/38))
+  for(let i=0;i<count;i++){
+   const u=(i+.45)/count
+   const y=sag*((1-u)**2+3.4*u*(1-u))-10*u*u
+   const x=u*span
+   ctx.fillStyle='#286451'
+   ctx.fillRect(x-3,y-1,6,7)
+   ctx.shadowBlur=12+5*Math.sin(t*3+i)
+   ctx.shadowColor='#fff4ae'
+   ctx.fillStyle=['#ff7677','#fff2a4','#faffff','#ffd16b'][i%4]
+   ctx.beginPath()
+   ctx.ellipse(x,y+10,5,7,0,0,Math.PI*2)
+   ctx.fill()
+   ctx.shadowBlur=0
+  }
+  ctx.restore()
+ }
  ctx.restore()
- for(const d of drops)sprite(d.id,d.x*w,d.y*h,unit*.53,.25*Math.sin(t*3+d.x*9))
+}
+
+function village(){
+ // Stretch only the snow between the house and presents on wide displays.
+ const width=Math.max(w*1.12,Math.min(w*1.32,h*.72))
+ const height=Math.min(h*.67,width*hamlet.height/hamlet.width)
+ const edge=height/hamlet.height*hamlet.width*.5
+ const top=h-height*.82
+ const left=(w-width)/2
+ const half=hamlet.width/2
+ ctx.drawImage(hamlet,0,0,half,hamlet.height,left,top,edge,height)
+ if(width>2*edge){
+  ctx.drawImage(hamlet,half-1,0,2,hamlet.height,left+edge-1,top,width-2*edge+2,height)
+ }
+ ctx.drawImage(hamlet,half,0,half,hamlet.height,left+width-edge,top,edge,height)
+}
+// Cache a white rim so each falling treat stays distinct over matching scenery.
+const outlined=new Map()
+function fallingTreat(id){
+ if(!outlined.has(id)){
+  const image=icon(id)
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=176
+  const c=tile.getContext('2d')
+  for(let i=0;i<12;i++){
+   const angle=i*Math.PI/6
+   c.drawImage(image,8+5*Math.cos(angle),8+5*Math.sin(angle))
+  }
+  c.globalCompositeOperation='source-in'
+  c.fillStyle='white'
+  c.fillRect(0,0,176,176)
+  c.globalCompositeOperation='source-over'
+  c.drawImage(image,8,8)
+  outlined.set(id,tile)
+ }
+ return outlined.get(id)
+}
+function game(t){
+ ctx.save()
+ ctx.shadowColor='#17394f55'
+ ctx.shadowBlur=6
+ ctx.shadowOffsetY=3
+ const diameter=unit*.60
+ for(const d of drops){
+  ctx.save()
+  ctx.translate(d.x*w,d.y*h)
+  ctx.rotate(.25*Math.sin(t*3+d.x*9))
+  ctx.drawImage(fallingTreat(d.id),-diameter/2,-diameter/2,diameter,diameter)
+  ctx.restore()
+ }
+ ctx.restore()
  shadow(x*w,h*.963,unit*.53)
- sprite(form,x*w,h*.96-unit*(.68+.08*Math.sin(bounce*13)),unit*1.36,.07*Math.sin(t*7))
+ const size=unit*(form?1.36:1.15)
+ sprite(form,x*w,h*.96-size/2-unit*.10*Math.sin(bounce*13),size,.07*Math.sin(t*7))
  ctx.font='900 '+Math.min(24,w*.045)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round'
  function caption(str,px,py,color){
   ctx.strokeStyle='#ffffffed';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
@@ -285,6 +422,7 @@ let last=0,time=0
 function frame(ms){
  const dt=dialog.open?0:Math.min(.04,(ms-last)/1000)
  last=ms;time+=dt;ctx.clearRect(0,0,w,h)
+ if(mode!=='title'){winterSky(time);village()}
  ctx.fillStyle='white'
  for(const [a,b,r] of snow){
   ctx.globalAlpha=r*.27;ctx.beginPath();ctx.arc(a*w+12*Math.sin(time+a*66),(b*h+time*r*14)%h,r,0,7);ctx.fill()
@@ -297,7 +435,7 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([sheet.decode(),ginger.decode(),island.decode()]).then(()=>{
+Promise.all([hamlet.decode(),cheer.decode(),surprise.decode(),sheet.decode(),ginger.decode(),island.decode()]).then(()=>{
  for(const el of document.querySelectorAll('[data-icon]'))el.append(icon(Number(el.dataset.icon)))
  requestAnimationFrame(frame)
 })
