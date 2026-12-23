@@ -83,15 +83,15 @@ function menu(){
  if(dialog.open)return
  const title=mode==='title', win=mode==='win'
  keys.clear();target=null
- $('h2').textContent=title?'게임 방법':win?'메리 크리스마스!':'잠깐 쉬어 가요'
- $('#details').innerText=win?'세 스테이지 모두 성공!\n'+points.toLocaleString()+'점  ·  최고 '+best.toLocaleString()+'점':'← → 키 또는 드래그로 움직여요.\n장식과 간식을 모아 3단계를 깨 보세요!\n연속으로 먹으면 보너스 점수!\n보라 컵케이크를 먹으면 4초간\n괴물로 변하고 점수가 반만 올라요.'
+ $('#heading').textContent=title?'게임 방법':win?'메리 크리스마스!':'잠깐 쉬어 가요'
+ $('#details').innerText=win?'세 스테이지 모두 성공!\n'+points.toLocaleString()+'점  ·  최고 '+best.toLocaleString()+'점':'← → 키 또는 드래그로 움직여요.\n장식과 간식을 모아 3단계를 깨 보세요!\n각 스테이지를 깨면 슬롯을 돌려요!\n보라 컵케이크를 먹으면 4초간\n괴물로 변하고 점수가 반만 올라요.'
  $('#resume').textContent=title?'게임 시작':win?'다시 하기':'계속하기'
  $('#home').hidden=title
  $('#resume').onclick=()=>mode==='play'?dialog.close():start()
  dialog.showModal()
 }
 $('#menu').onclick=menu
-dialog.oncancel=e=>{if(mode==='win'){e.preventDefault();home()}}
+dialog.oncancel=e=>{if(mode==='bonus')e.preventDefault();if(mode==='win'){e.preventDefault();home()}}
 onkeydown=e=>{
  if(dialog.open)return
  if(e.key==='Escape'&&mode==='play'){e.preventDefault();menu();return}
@@ -114,16 +114,91 @@ function catchItem(d){
  }else{
   combo++;eaten++
   const gain=(100+Math.min(10,combo-1)*10)/(form?2:1)
-  points+=gain;text='+'+gain+(combo>1?'  ×'+combo+' 콤보':'')
-  if(points>best){best=points;try{localStorage.cookieBest=best}catch{}}
+  award(gain);text='+'+gain+(combo>1?'  ×'+combo+' 콤보':'')
+
   chime([523+Math.min(combo,10)*44,784+Math.min(combo,10)*44])
  }
  effects.push({x:d.x,t:0,text,bad});bounce=.24;hud()
- if(eaten===goals[level]){
-  if(level===2){mode='win';say('');chime([523,659,784,1047,1318]);menu();return}
-  level++;eaten=0;drops=[];spawn=.6
-  say('스테이지 '+(level+1));chime([784,988,1175]);hud()
+ if(eaten===goals[level])openBonus()
+}
+function award(gain){
+ points+=gain
+ if(points>best){
+  best=points
+  try{localStorage.cookieBest=best}catch{}
  }
+}
+
+const reels=[...document.querySelectorAll('#reels div')]
+const symbols=['도넛','별 쿠키','케이크','트리 장식']
+const button=$('#resume')
+function openBonus(){
+ mode='bonus'
+ keys.clear();target=null;drops=[];effects=[];say('')
+ $('#bonus').hidden=false
+ $('#heading').hidden=$('#details').hidden=$('#home').hidden=true
+ dialog.setAttribute('aria-label','행운의 쿠키 슬롯')
+ dialog.removeAttribute('aria-labelledby')
+ $('#cleared').textContent='스테이지 '+(level+1)+' 성공'
+ $('#reward').innerHTML='같은 그림 2개는 <b>300점</b>, 3개는 <b>1,000점</b><br>모두 달라도 100점을 받아요'
+ reels.forEach((reel,i)=>{
+  reel.className=''
+  reel.innerHTML='<i data-symbol="'+i+'"></i>'
+ })
+ button.textContent='무료로 한 번 돌리기'
+ button.onclick=spin
+ dialog.showModal()
+ chime([784,988,1175])
+}
+async function spin(){
+ button.disabled=true
+ button.textContent='돌아가는 중…'
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const result=reels.map(()=>Math.floor(Math.random()*symbols.length))
+ await Promise.all(reels.map(async (reel,i)=>{
+  const count=9+i*4
+  const strip=document.createElement('div')
+  strip.append(reel.firstElementChild)
+  for(let j=1;j<=count;j++){
+   const icon=document.createElement('i')
+   icon.dataset.symbol=j===count?result[i]:(i+j)%symbols.length
+   strip.append(icon)
+  }
+  reel.append(strip)
+  const end=-100*count
+  const motion=strip.animate([
+   {transform:'translateY(0)'},
+   {transform:'translateY('+(end-7)+'%)',offset:.94},
+   {transform:'translateY('+end+'%)'}
+  ],{duration:reduced?0:950+i*430,easing:'cubic-bezier(.22,.08,.26,1)',fill:'forwards'})
+  await motion.finished
+  reel.replaceChildren(strip.lastElementChild)
+  motion.cancel()
+  chime([523+i*130])
+ }))
+ const distinct=new Set(result).size
+ const gain=[0,1000,300,100][distinct]
+ award(gain);hud()
+ reels.forEach((reel,i)=>reel.classList.toggle('match',result.indexOf(result[i])!==result.lastIndexOf(result[i])))
+ const headline=['','잭팟!','두 개 일치!','보너스!'][distinct]
+ $('#reward').innerHTML='<strong>'+headline+' +'+gain.toLocaleString()+'점</strong><br>'+result.map(n=>symbols[n]).join(' · ')
+ chime(distinct===1?[659,784,988,1318,1568]:[784,1047])
+ button.textContent=level===goals.length-1?'최종 점수 보기':'다음 스테이지'
+ button.onclick=finishBonus
+ button.disabled=false
+ button.focus()
+}
+function finishBonus(){
+ dialog.close()
+ $('#bonus').hidden=true
+ $('#heading').hidden=$('#details').hidden=false
+ dialog.removeAttribute('aria-label')
+ dialog.setAttribute('aria-labelledby','heading')
+ if(level===goals.length-1){
+  mode='win';chime([523,659,784,1047,1318]);menu();return
+ }
+ mode='play';level++;eaten=0;spawn=.6
+ say('스테이지 '+(level+1));hud()
 }
 function update(dt){
  const direction=Number(keys.has('ArrowRight')||keys.has('d'))-Number(keys.has('ArrowLeft')||keys.has('a'))

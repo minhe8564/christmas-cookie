@@ -54,3 +54,24 @@ dialog{padding:12px}#details{margin:10px 0;font-size:13px}
 #status{top:43px;padding:6px 12px}
 #notice:not(:empty){top:112px}
 }
+
+/* Stage bonus */
+dialog:has(#bonus:not([hidden])){background:linear-gradient(#e5f2ff,#fff 78%)}
+#cleared{display:inline-block;background:#d1e6ff;color:#215fbe;font-size:14px;padding:6px 13px;border-radius:22px;margin-bottom:10px}
+#reels{display:flex;gap:7px;padding:10px;background:#75afff;border-radius:22px;margin:21px 0;box-shadow:0 5px #4587e6,inset 0 2px #a5ccff}
+#reels>div{flex:1;aspect-ratio:1;overflow:hidden;border-radius:14px;background:linear-gradient(#e4efff,white 30%,white 70%,#e4efff)}
+#reels .match{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffca42}
+#reels>div>div{height:100%}
+#reels i{width:100%;height:100%;transform:scale(.76);background-size:300% 300%;background-repeat:no-repeat}
+#reels [data-symbol="1"]{background-position:50% 100%}
+#reels [data-symbol="2"]{background-position:100% 50%;clip-path:inset(0 0 5%)}
+#reels [data-symbol="3"]{background-position:0 50%}
+#reward{font-size:clamp(13px,3.8vw,16px);color:#526176;line-height:1.65;margin-bottom:18px}
+#reward b,#reward strong{color:#2368db}
+#reward strong{font-size:22px}
+#resume:disabled{background:#d8e8ff;color:#3465a2;cursor:wait}
+@media(max-height:470px){
+ #reels{max-width:235px;margin:8px auto 12px;padding:6px}
+ #cleared{display:none}
+ #reward{margin-bottom:6px;font-size:13px}
+}

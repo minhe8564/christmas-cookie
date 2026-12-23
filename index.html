@@ -19,15 +19,21 @@
 <h1>진저브레드의 <br>달콤한 크리스마스</h1>
 <section>
   <div class="hint">
-    <div><i class="donut"></i>좌우로 움직여 간식과 장식을 모아요</div>
+    <div><i class="donut"></i>좌우로 움직여 간식을 모으면 슬롯이 열려요</div>
     <div><i class="cupcake"></i>보라색 컵케이크를 먹으면 괴물로 변해요</div>
   </div>
   <button class="start" id="play">시작하기</button>
 </section>
 </main>
 <div id="notice"></div>
-<dialog>
-<h2></h2>
+<dialog aria-labelledby="heading">
+<div id="bonus" hidden>
+  <span id="cleared"></span>
+  <h2>행운의 쿠키 슬롯</h2>
+  <div id="reels" aria-hidden="true"><div></div><div></div><div></div></div>
+  <div id="reward" role="status"></div>
+</div>
+<h2 id="heading"></h2>
 <div id="details"></div>
 <button class="start" id="resume"></button>
 <button id="home">처음 화면으로</button>
