@@ -41,5 +41,28 @@
 <button class="start" id="resume"></button>
 <button id="home">처음 화면으로</button>
 </dialog>
+<dialog id="result" aria-labelledby="resultTitle">
+  <div class="celebration" aria-hidden="true">
+    <i data-icon="7"></i><i data-icon="0"></i><i data-icon="7"></i>
+  </div>
+  <h2 id="resultTitle">최종 점수</h2>
+  <strong id="total"></strong>
+  <p id="record"></p>
+  <div class="breakdown">
+    <div>간식과 장식 <b id="treatPoints"></b></div>
+    <div>슬롯 보너스 <b id="bonusPoints"></b></div>
+  </div>
+  <button id="share" class="start">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 15V3m-5 5 5-5 5 5M5 12H4v7q0 2 2 2h12q2 0 2-2v-7h-1"/>
+    </svg>점수 공유하기
+  </button>
+  <div id="feedback" role="status"></div>
+  <textarea id="manual" aria-label="공유할 점수와 링크" hidden readonly></textarea>
+  <div class="actions">
+    <button id="back">처음으로</button>
+    <button id="retry">다시 하기</button>
+  </div>
+</dialog>
 <script src="game.js"></script>
 </body></html>

@@ -110,7 +110,7 @@ $('#sound').onclick=()=>{
  chime([660,880])
 }
 const goals=[8,12,16], dialog=$('dialog')
-let missTime=0
+let missTime=0, slotTotal=0, previousBest=0
 let mode='title', best=0, points, level, eaten, combo, x, target, spawn, form, timer, bounce, drops, effects, message, keys=new Set()
 try{best=Number(localStorage.cookieBest)||0}catch{}
 function hud(){
@@ -130,6 +130,7 @@ hud()
 function say(s,time=1.6){$('#notice').textContent=s;message=time}
 function start(){
  dialog.close();mode='play';points=level=eaten=combo=form=timer=bounce=missTime=spawn=0
+ slotTotal=0;previousBest=best
  bag.length=0
  x=.5;target=null;drops=[];effects=[];keys.clear()
  say('스테이지 1');hud();chime([523,659,784,1047])
@@ -140,20 +141,20 @@ function home(){
 }
 $('#home').onclick=home
 function menu(){
- if(dialog.open)return
- const title=mode==='title', win=mode==='win'
+ if(dialog.open||result.open)return
+ const title=mode==='title'
  keys.clear();target=null
- $('#heading').textContent=title?'게임 방법':win?'메리 크리스마스!':'잠깐 쉬어 가요'
- $('#details').innerText=win?'세 스테이지 모두 성공!\n'+points.toLocaleString()+'점  ·  최고 '+best.toLocaleString()+'점':'← → 키 또는 드래그로 움직여요.\n장식과 간식을 모아 3단계를 깨 보세요!\n각 스테이지를 깨면 슬롯을 돌려요!\n보라 컵케이크를 먹으면 4초간\n괴물로 변하고 점수가 반만 올라요.'
- $('#resume').textContent=title?'게임 시작':win?'다시 하기':'계속하기'
+ $('#heading').textContent=title?'게임 방법':'잠깐 쉬어 가요'
+ $('#details').innerText='← → 키 또는 드래그로 움직여요.\n장식과 간식을 모아 3단계를 깨 보세요!\n각 스테이지를 깨면 슬롯을 돌려요!\n보라 컵케이크를 먹으면 4초간\n괴물로 변하고 점수가 반만 올라요.'
+ $('#resume').textContent=title?'게임 시작':'계속하기'
  $('#home').hidden=title
  $('#resume').onclick=()=>mode==='play'?dialog.close():start()
  dialog.showModal()
 }
 $('#menu').onclick=menu
-dialog.oncancel=e=>{if(mode==='bonus')e.preventDefault();if(mode==='win'){e.preventDefault();home()}}
+dialog.oncancel=e=>{if(mode==='bonus')e.preventDefault();}
 onkeydown=e=>{
- if(dialog.open)return
+ if(dialog.open||result.open)return
  if(e.key==='Escape'&&mode==='play'){e.preventDefault();menu();return}
  if(mode==='title'&&e.key==='Enter'&&e.target===document.body)start()
  if(['ArrowLeft','ArrowRight','a','d'].includes(e.key)){
@@ -175,7 +176,7 @@ function catchItem(d){
  }else{
   combo++;eaten++
   const gain=(100+Math.min(10,combo-1)*10)/(form?2:1)
-  award(gain);text='+'+gain+(combo>1?'  ×'+combo+' 콤보':'')
+  award(gain);text='+'+gain+(combo>1?'   '+combo+'콤보':'')
 
   chime([523+Math.min(combo,10)*44,784+Math.min(combo,10)*44])
  }
@@ -240,6 +241,7 @@ async function spin(){
  }))
  const distinct=new Set(result).size
  const gain=[0,1000,300,100][distinct]
+ slotTotal+=gain
  award(gain);hud()
  reels.forEach((reel,i)=>reel.classList.toggle('match',result.indexOf(result[i])!==result.lastIndexOf(result[i])))
  const headline=['','잭팟!','두 개 일치!','보너스!'][distinct]
@@ -257,11 +259,59 @@ function finishBonus(){
  dialog.removeAttribute('aria-label')
  dialog.setAttribute('aria-labelledby','heading')
  if(level===goals.length-1){
-  mode='win';chime([523,659,784,1047,1318]);menu();return
+  showResult();return
  }
  mode='play';level++;eaten=0;spawn=.6
  say('스테이지 '+(level+1));hud()
 }
+const result=$('#result')
+const formatScore=n=>n.toLocaleString('ko-KR')+'점'
+function showResult(){
+ mode='win'
+ chime([523,659,784,1047,1318])
+ $('#total').textContent=formatScore(points)
+ $('#record').textContent=points>previousBest?'새로운 최고 기록이에요!':'최고 기록 '+formatScore(best)
+ $('#treatPoints').textContent=formatScore(points-slotTotal)
+ $('#bonusPoints').textContent=formatScore(slotTotal)
+ $('#feedback').textContent=''
+ $('#manual').hidden=true
+ result.showModal()
+}
+$('#retry').onclick=()=>{result.close();start()}
+$('#back').onclick=()=>{result.close();home()}
+result.oncancel=e=>{e.preventDefault();result.close();home()}
+
+$('#share').onclick=async()=>{
+ const share=$('#share'), feedback=$('#feedback'), manual=$('#manual')
+ const url='https://minhe8564.github.io/christmas-cookie/'
+ const text='🎄 크리스마스 쿠키에서 '+formatScore(points)+'을 받았어요! 내 기록에 도전해 보세요.'
+ feedback.textContent=''
+ manual.hidden=true
+ share.disabled=true
+ try{
+  if(navigator.share){
+   try{
+    await navigator.share({title:'크리스마스 쿠키',text,url})
+    return
+   }catch(error){
+    if(error.name==='AbortError')return
+   }
+  }
+  const message=text+'\n'+url
+  try{
+   await navigator.clipboard.writeText(message)
+   feedback.textContent='점수와 게임 링크를 복사했어요'
+  }catch{
+   feedback.textContent='아래 내용을 복사해 공유해 주세요'
+   manual.value=message
+   manual.hidden=false
+   manual.select()
+  }
+ }finally{
+  share.disabled=false
+ }
+}
+
 function update(dt){
  const direction=Number(keys.has('ArrowRight')||keys.has('d'))-Number(keys.has('ArrowLeft')||keys.has('a'))
  const step=dt*Math.min(.72,Math.max(.6,360/w)), edge=.49*unit/w
@@ -369,58 +419,29 @@ function village(){
  }
  ctx.drawImage(hamlet,half,0,half,hamlet.height,left+width-edge,top,edge,height)
 }
-// Cache a white rim so each falling treat stays distinct over matching scenery.
-const outlined=new Map()
-function fallingTreat(id){
- if(!outlined.has(id)){
-  const image=icon(id)
-  const tile=document.createElement('canvas')
-  tile.width=tile.height=176
-  const c=tile.getContext('2d')
-  for(let i=0;i<12;i++){
-   const angle=i*Math.PI/6
-   c.drawImage(image,8+5*Math.cos(angle),8+5*Math.sin(angle))
-  }
-  c.globalCompositeOperation='source-in'
-  c.fillStyle='white'
-  c.fillRect(0,0,176,176)
-  c.globalCompositeOperation='source-over'
-  c.drawImage(image,8,8)
-  outlined.set(id,tile)
- }
- return outlined.get(id)
-}
 function game(t){
- ctx.save()
- ctx.shadowColor='#17394f55'
- ctx.shadowBlur=6
- ctx.shadowOffsetY=3
- const diameter=unit*.60
  for(const d of drops){
-  ctx.save()
-  ctx.translate(d.x*w,d.y*h)
-  ctx.rotate(.25*Math.sin(t*3+d.x*9))
-  ctx.drawImage(fallingTreat(d.id),-diameter/2,-diameter/2,diameter,diameter)
-  ctx.restore()
+  sprite(d.id,d.x*w,d.y*h,unit*.54,.25*Math.sin(t*3+d.x*9))
  }
- ctx.restore()
  shadow(x*w,h*.963,unit*.53)
  const size=unit*(form?1.36:1.15)
  sprite(form,x*w,h*.96-size/2-unit*.10*Math.sin(bounce*13),size,.07*Math.sin(t*7))
- ctx.font='900 '+Math.min(24,w*.045)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round'
+ ctx.font='700 '+Math.min(20,w*.043)+'px system-ui'
+ ctx.textAlign='center'
  function caption(str,px,py,color){
-  ctx.strokeStyle='#ffffffed';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
+  ctx.fillStyle=color
+  ctx.fillText(str,px,py)
  }
  if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.36,'#8645c8')
  for(const e of effects){
   ctx.globalAlpha=Math.min(1,(.85-e.t)*3)
-  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#1765cb')
+  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#153f62')
   ctx.globalAlpha=1
  }
 }
 let last=0,time=0
 function frame(ms){
- const dt=dialog.open?0:Math.min(.04,(ms-last)/1000)
+ const dt=dialog.open||result.open?0:Math.min(.04,(ms-last)/1000)
  last=ms;time+=dt;ctx.clearRect(0,0,w,h)
  if(mode!=='title'){winterSky(time);village()}
  ctx.fillStyle='white'
