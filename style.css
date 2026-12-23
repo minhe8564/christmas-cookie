@@ -1,8 +1,8 @@
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0a1952;color:#fff9df;font:800 18px "Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;touch-action:none;text-align:center}
+body{margin:0;background:#322b43;color:#fff9df;font:800 18px "Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;touch-action:none;text-align:center}
 .scene,canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.scene{background:url(assets/village.webp) center/100% 100%;transition:filter 1s}
-canvas{pointer-events:auto}
+.scene{filter:saturate(.52) sepia(.16) var(--season,brightness(.94));background:url(assets/village.webp) center/100% 100%;transition:filter 1s;opacity:.95}
+canvas{pointer-events:auto;filter:saturate(.61) sepia(.13)}
 header,nav,.pill,button{display:flex;align-items:center;justify-content:center;gap:12px}
 header{position:fixed;inset: max(3.4vh,env(safe-area-inset-top)) 3vw auto;justify-content:space-between;pointer-events:none}
 button,.pill,#status{background:linear-gradient(#243975ef,#101946ed);border:2px solid #ffda88;border-radius:50px;box-shadow:inset 0 2px 3px #ffffff40,0 4px 0 #100e3a99,0 6px 14px #07112b55;color:inherit;font:inherit;height:52px}
@@ -12,8 +12,8 @@ button:active{scale:.96}
 svg{width:25px;height:25px;filter:drop-shadow(0 2px 1px #45131866)}
 .pill{padding:0 21px;gap:10px;font-size:16px}
 b{color:#ffda73;font:bold 23px system-ui}
-main img{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:min(76vh,58vw);filter:drop-shadow(0 7px 9px #060d4977)}
-.start{margin:auto;width:min(300px,73vw);height:clamp(54px,8.6vh,80px);background:linear-gradient(#ff5d52,#ef1e31 52%,#ba071c);border:3px solid #ffe891;box-shadow:0 0 0 2px #98400e,0 6px 0 2px #871320,0 12px 18px #39103577,inset 0 3px 3px #fff8,inset 0 -4px 4px #9d001b;text-shadow:0 3px #9a091a;font-size:clamp(22px,3.5vh,32px);font-weight:1000}
+main img{position:absolute;top:20.8%;left:50%;transform:translate(-50%,-50%);width:min(66vh,56vw);filter:saturate(.64) sepia(.13) drop-shadow(0 7px 9px #060d4977)}
+.start{margin:auto;width:min(300px,73vw);height:clamp(54px,8.6vh,80px);background:linear-gradient(#cc685b,#ab3540 52%,#812337);border:3px solid #f7dca5;box-shadow:0 0 0 2px #98400e,0 6px 0 2px #871320,0 12px 18px #39103577,inset 0 3px 3px #fff8,inset 0 -4px 4px #9d001b;text-shadow:0 3px #9a091a;font-size:clamp(22px,3.5vh,32px);font-weight:1000}
 main .start,.hint,#notice,#status{position:absolute;left:50%;translate:-50% -50%;white-space:nowrap}
 main .start{top:84%}
 .hint{top:94%;font-size:clamp(13px,2vh,18px);color:#34305f;text-shadow:0 1px 3px white}
@@ -30,7 +30,7 @@ h2{margin:0;color:#ffdf85}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){
 .scene{background-size:145% 100%;background-position:85% center}
-main img{width:min(94vw,55vh);top:27%}
+main img{width:min(94vw,47vh);top:23%}
 }
 @media(max-width:680px),(max-height:540px){
 button,.pill{height:40px;font-size:20px}
