@@ -16,5 +16,5 @@ function publish(file) {
   writeFileSync('dist/' + dest, data)
 }
 
-for (const file of ['assets/pine.webp', 'assets/bakery.webp', 'assets/cottage.webp',
+for (const file of ['assets/friends.webp', 'assets/grove.webp',
                     'style.css', 'game.js', 'index.html']) publish(file)

@@ -1,12 +1,12 @@
 const $ = s => document.querySelector(s)
 const canvas = $('canvas'), ctx = canvas.getContext('2d'), sheet = new Image()
-sheet.src = 'assets/bakery.webp'
+sheet.src = 'assets/friends.webp'
 const island = new Image()
-island.src = 'assets/cottage.webp'
+island.src = 'assets/grove.webp'
 const boxes = [
- [46,0,341,411],[442,0,350,411],[851,0,359,411],
- [52,418,316,390],[424,422,390,385],[855,413,379,396],
- [73,812,275,438],[411,826,409,400],[857,813,365,426]
+ [69,49,303,407],[467,39,307,417],[871,50,304,408],
+ [68,475,310,383],[435,496,361,353],[841,477,348,370],
+ [87,868,289,372],[427,876,374,351],[831,866,377,360]
 ]
 let w,h,unit
 function resize(){
@@ -19,14 +19,13 @@ onresize=resize
 function sprite(i,x,y,size,angle=0){
  const [sx,sy,sw,sh]=boxes[i], k=size/Math.max(sw,sh)
  ctx.save(); ctx.translate(x,y); ctx.rotate(angle)
- if(i<3)ctx.translate(-size*.026,0)
  ctx.drawImage(sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
  ctx.restore()
 }
 function shadow(x,y,r){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.16)
  const g=ctx.createRadialGradient(0,0,0,0,0,r)
- g.addColorStop(0,'#26110388');g.addColorStop(1,'#26110300')
+ g.addColorStop(0,'#23766777');g.addColorStop(1,'#23766700')
  ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()
 }
 let audio, muted=false
@@ -58,7 +57,6 @@ function hud(){
  document.body.dataset.stage=title?0:level+1
  $('#label').textContent=title?'최고 기록':'점수'
  $('#score').textContent=(title?best:points).toLocaleString()
- $('#menu').textContent=title?'?':'Ⅱ'
  $('#menu').ariaLabel=title?'게임 방법':'일시 정지'
  if(title)return
  $('#stage').textContent='스테이지 '+(level+1)
@@ -228,14 +226,22 @@ function title(t){
  const width=Math.min(w*.96,h*.69)
  const height=width*island.height/island.width
  const center=h*.505+Math.sin(t*1.5)*3
- const feet=center+height*.30
- shadow(w/2,center+height*.48,width*.44)
+ const feet=center+height*.21
+ shadow(w/2,center+height*.49,width*.44)
  ctx.drawImage(island,(w-width)/2,center-height/2,width,height)
- const size=height*.56
- shadow(w*.546,feet,size*.35)
- sprite(0,w*.546,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
+ const size=height*.74
+ sprite(4,w/2-width*.215,center-height*.48+4*Math.sin(t*2),width*.113,-.32)
+ sprite(7,w/2+width*.216,center-height*.48+4*Math.cos(t*2),width*.10,.22)
+ shadow(w*.5,feet,size*.35)
+ sprite(0,w*.5,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
 }
 function game(t){
+ const bank=Math.min(w*1.12,h*.94)
+ ctx.save()
+ ctx.globalAlpha=.45
+ const height=bank*island.height/island.width
+ ctx.drawImage(island,(w-bank)/2,h-height*.67,bank,height)
+ ctx.restore()
  for(const d of drops)sprite(d.id,d.x*w,d.y*h,unit*.53,.25*Math.sin(t*3+d.x*9))
  shadow(x*w,h*.963,unit*.53)
  sprite(form,x*w,h*.96-unit*(.55+.08*Math.sin(bounce*13)),unit*1.1,.07*Math.sin(t*7))
@@ -246,7 +252,7 @@ function game(t){
  if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.1,'#8645c8')
  for(const e of effects){
   ctx.globalAlpha=Math.min(1,(.85-e.t)*3)
-  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#8d2021')
+  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#1765cb')
   ctx.globalAlpha=1
  }
 }
