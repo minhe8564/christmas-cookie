@@ -1,14 +1,12 @@
 const $ = s => document.querySelector(s)
 const canvas = $('canvas'), ctx = canvas.getContext('2d'), sheet = new Image()
-sheet.src = 'assets/cookies.webp'
+sheet.src = 'assets/bakery.webp'
 const island = new Image()
-island.src = 'assets/island.webp'
-const ginger = new Image()
-ginger.src = 'assets/ginger.webp'
+island.src = 'assets/cottage.webp'
 const boxes = [
- [48,6,343,586],[428,6,343,586],[810,6,351,586],
- [51,420,310,385],[430,438,384,350],[868,418,350,382],
- [26,815,325,435],[418,829,405,393],[860,817,373,415]
+ [46,0,341,411],[442,0,350,411],[851,0,359,411],
+ [52,418,316,390],[424,422,390,385],[855,413,379,396],
+ [73,812,275,438],[411,826,409,400],[857,813,365,426]
 ]
 let w,h,unit
 function resize(){
@@ -21,14 +19,14 @@ onresize=resize
 function sprite(i,x,y,size,angle=0){
  const [sx,sy,sw,sh]=boxes[i], k=size/Math.max(sw,sh)
  ctx.save(); ctx.translate(x,y); ctx.rotate(angle)
- if(i<3)ctx.translate(size*.042,0)
- ctx.drawImage(i<3?ginger:sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
+ if(i<3)ctx.translate(-size*.026,0)
+ ctx.drawImage(sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
  ctx.restore()
 }
 function shadow(x,y,r){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.16)
  const g=ctx.createRadialGradient(0,0,0,0,0,r)
- g.addColorStop(0,'#34548865');g.addColorStop(1,'#34548800')
+ g.addColorStop(0,'#26110388');g.addColorStop(1,'#26110300')
  ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()
 }
 let audio, muted=false
@@ -227,28 +225,28 @@ function update(dt){
 }
 const snow=Array.from({length:78},()=>[Math.random(),Math.random(),Math.random()*2.3+.5])
 function title(t){
- const width=Math.min(w*.93,h*.66)
+ const width=Math.min(w*.96,h*.69)
  const height=width*island.height/island.width
  const center=h*.505+Math.sin(t*1.5)*3
- const feet=center+height*.25
+ const feet=center+height*.30
  shadow(w/2,center+height*.48,width*.44)
  ctx.drawImage(island,(w-width)/2,center-height/2,width,height)
- const size=height*.65
- shadow(w/2,feet,size*.35)
- sprite(0,w/2,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
+ const size=height*.56
+ shadow(w*.546,feet,size*.35)
+ sprite(0,w*.546,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
 }
 function game(t){
  for(const d of drops)sprite(d.id,d.x*w,d.y*h,unit*.53,.25*Math.sin(t*3+d.x*9))
  shadow(x*w,h*.963,unit*.53)
- sprite(form,x*w,h*.96-unit*(.69+.08*Math.sin(bounce*13)),unit*1.38,.07*Math.sin(t*7))
+ sprite(form,x*w,h*.96-unit*(.55+.08*Math.sin(bounce*13)),unit*1.1,.07*Math.sin(t*7))
  ctx.font='900 '+Math.min(24,w*.045)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round'
  function caption(str,px,py,color){
   ctx.strokeStyle='#ffffffed';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
  }
- if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.38,'#8645c8')
+ if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.1,'#8645c8')
  for(const e of effects){
   ctx.globalAlpha=Math.min(1,(.85-e.t)*3)
-  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#1958ae')
+  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#8d2021')
   ctx.globalAlpha=1
  }
 }
@@ -268,4 +266,4 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([sheet.decode(),ginger.decode(),island.decode()]).then(()=>requestAnimationFrame(frame))
+Promise.all([sheet.decode(),island.decode()]).then(()=>requestAnimationFrame(frame))
