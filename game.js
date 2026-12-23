@@ -1,6 +1,8 @@
 const $ = s => document.querySelector(s)
 const canvas = $('canvas'), ctx = canvas.getContext('2d'), sheet = new Image()
 sheet.src = 'assets/cookies.webp'
+const island = new Image()
+island.src = 'assets/island.webp'
 const ginger = new Image()
 ginger.src = 'assets/ginger.webp'
 const boxes = [
@@ -26,7 +28,7 @@ function sprite(i,x,y,size,angle=0){
 function shadow(x,y,r){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.16)
  const g=ctx.createRadialGradient(0,0,0,0,0,r)
- g.addColorStop(0,'#38145696');g.addColorStop(1,'#452a9700')
+ g.addColorStop(0,'#34548865');g.addColorStop(1,'#34548800')
  ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()
 }
 let audio, muted=false
@@ -43,6 +45,7 @@ function chime(notes){
 }
 $('#sound').onclick=()=>{
  muted=!muted
+ $('#sound').classList.toggle('muted',muted)
  $('#wave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14')
  $('#sound').ariaLabel=muted?'소리 켜기':'소리 끄기'
  chime([660,880])
@@ -54,12 +57,13 @@ function hud(){
  const title=mode==='title'
  $('main').hidden=!title
  $('#status').hidden=title
+ document.body.dataset.stage=title?0:level+1
  $('#label').textContent=title?'최고 기록':'점수'
  $('#score').textContent=(title?best:points).toLocaleString()
  $('#menu').textContent=title?'?':'Ⅱ'
  $('#menu').ariaLabel=title?'게임 방법':'일시 정지'
  if(title)return
- $('#stage').textContent='STAGE '+(level+1)
+ $('#stage').textContent='스테이지 '+(level+1)
  $('#count').textContent=eaten+' / '+goals[level]
  $('#bar').style.width=eaten/goals[level]*100+'%'
 }
@@ -72,7 +76,7 @@ function start(){
 }
 $('#play').onclick=start
 function home(){
- dialog.close();mode='title';say('');hud();$('.scene').style.setProperty('--season','brightness(.94)')
+ dialog.close();mode='title';say('');hud()
 }
 $('#home').onclick=home
 function menu(){
@@ -118,7 +122,6 @@ function catchItem(d){
  if(eaten===goals[level]){
   if(level===2){mode='win';say('');chime([523,659,784,1047,1318]);menu();return}
   level++;eaten=0;drops=[];spawn=.6
-  $('.scene').style.setProperty('--season',level===1?'hue-rotate(19deg)':'hue-rotate(-17deg) brightness(1.05)')
   say('스테이지 '+(level+1));chime([784,988,1175]);hud()
  }
 }
@@ -147,19 +150,17 @@ function update(dt){
  }
  effects=effects.filter(e=>(e.t+=dt)<.85)
 }
-const snow=Array.from({length:135},()=>[Math.random(),Math.random(),Math.random()*2.3+.5])
+const snow=Array.from({length:78},()=>[Math.random(),Math.random(),Math.random()*2.3+.5])
 function title(t){
- const hero=Math.min(h*.365,w*.68), space=Math.min(w*.5,h*.9)
- for(const [id,offset,y,size,a] of [[3,-.72,.28,.105,-.3],[4,.74,.33,.115,.3],[6,-.49,.56,.137,-.4],[5,.5,.57,.126,.23],[7,.68,.13,.076,.3]]){
-  const portrait=w<=h
-  const height=portrait?({3:.44,4:.45,6:.54,5:.54,7:.38})[id]:y
-  const px=w/2+space*(portrait&&id===7?.36:offset),py=h*height+Math.sin(t*1.8+id)*7
-  ctx.shadowColor='#ffcd70';ctx.shadowBlur=14
-  sprite(id,px,py,Math.min(size*h,w*.15),a+.1*Math.sin(t+id))
-  ctx.shadowBlur=0
- }
- shadow(w/2,h*.766,hero*.35)
- sprite(0,w/2,h*.763-hero/2-Math.abs(Math.sin(t*2))*hero*.035,hero,.06*Math.sin(t*2))
+ const width=Math.min(w*.93,h*.66)
+ const height=width*island.height/island.width
+ const center=h*.505+Math.sin(t*1.5)*3
+ const feet=center+height*.25
+ shadow(w/2,center+height*.48,width*.44)
+ ctx.drawImage(island,(w-width)/2,center-height/2,width,height)
+ const size=height*.65
+ shadow(w/2,feet,size*.35)
+ sprite(0,w/2,feet-size/2-Math.abs(Math.sin(t*2))*size*.025,size,.045*Math.sin(t*2))
 }
 function game(t){
  for(const d of drops)sprite(d.id,d.x*w,d.y*h,unit*.53,.25*Math.sin(t*3+d.x*9))
@@ -167,12 +168,12 @@ function game(t){
  sprite(form,x*w,h*.96-unit*(.69+.08*Math.sin(bounce*13)),unit*1.38,.07*Math.sin(t*7))
  ctx.font='900 '+Math.min(24,w*.045)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round'
  function caption(str,px,py,color){
-  ctx.strokeStyle='#342052';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
+  ctx.strokeStyle='#ffffffed';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
  }
- if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.38,'#ffcafa')
+ if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.38,'#8645c8')
  for(const e of effects){
   ctx.globalAlpha=Math.min(1,(.85-e.t)*3)
-  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#ffaaff':'#ffe485')
+  caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#1958ae')
   ctx.globalAlpha=1
  }
 }
@@ -192,4 +193,4 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([sheet.decode(),ginger.decode()]).then(()=>requestAnimationFrame(frame))
+Promise.all([sheet.decode(),ginger.decode(),island.decode()]).then(()=>requestAnimationFrame(frame))
