@@ -202,7 +202,7 @@ function finishBonus(){
 }
 function update(dt){
  const direction=Number(keys.has('ArrowRight')||keys.has('d'))-Number(keys.has('ArrowLeft')||keys.has('a'))
- const step=dt*Math.max(.85,600/w), edge=.49*unit/w
+ const step=dt*Math.min(.72,Math.max(.6,360/w)), edge=.49*unit/w
  x+=target===null?direction*step:Math.max(-step,Math.min(step,target-x))
  x=Math.max(edge,Math.min(1-edge,x))
  if((timer-=dt)<=0)form=0
