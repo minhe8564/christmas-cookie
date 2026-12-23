@@ -1,13 +1,27 @@
 const $ = s => document.querySelector(s)
 const canvas = $('canvas'), ctx = canvas.getContext('2d'), sheet = new Image()
-sheet.src = 'assets/friends.webp'
+sheet.src = 'assets/treats.webp'
+const ginger = new Image()
+ginger.src = 'assets/ginger.webp'
 const island = new Image()
 island.src = 'assets/grove.webp'
 const boxes = [
- [69,49,303,407],[467,39,307,417],[871,50,304,408],
- [68,475,310,383],[435,496,361,353],[841,477,348,370],
- [87,868,289,372],[427,876,374,351],[831,866,377,360]
+ [48,6,343,586],[428,6,343,586],[810,6,351,586],
+ [43,28,248,310],[327,55,289,271],[644,36,271,292],[1004,29,204,309],
+ [19,357,293,282],[338,348,267,294],[638,373,282,257],[943,363,288,273],
+ [20,680,294,233],[318,688,312,205],[662,642,229,300],[945,664,283,257],
+ [25,939,273,297],[318,950,299,265],[627,959,313,273],[949,932,280,303]
 ]
+const items = {
+ 3:'트리 장식',4:'도넛',5:'딸기 케이크',6:'지팡이 사탕',7:'별 쿠키',
+ 9:'마카롱',10:'초코칩 쿠키',11:'크루아상',12:'민트 사탕',13:'딸기 아이스크림',
+ 14:'브라우니',15:'트리 쿠키',16:'와플',17:'핫초코',18:'푸딩'
+}
+const bag=[]
+function nextTreat(){
+ if(!bag.length)bag.push(...Object.keys(items).map(Number))
+ return bag.splice(Math.floor(Math.random()*bag.length),1)[0]
+}
 let w,h,unit
 function resize(){
  w=innerWidth; h=innerHeight; unit=Math.min(h*.165,w*.225)
@@ -16,11 +30,20 @@ function resize(){
 }
 resize()
 onresize=resize
-function sprite(i,x,y,size,angle=0){
+function sprite(i,x,y,size,angle=0,context=ctx){
  const [sx,sy,sw,sh]=boxes[i], k=size/Math.max(sw,sh)
- ctx.save(); ctx.translate(x,y); ctx.rotate(angle)
- ctx.drawImage(sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
- ctx.restore()
+ context.save()
+ context.translate(x,y)
+ context.rotate(angle)
+ if(i<3)context.translate(size*.04,0)
+ context.drawImage(i<3?ginger:sheet,sx,sy,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k)
+ context.restore()
+}
+function icon(id){
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=160
+ sprite(id,80,80,156,0,tile.getContext('2d'))
+ return tile
 }
 function shadow(x,y,r){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.16)
@@ -67,6 +90,7 @@ hud()
 function say(s,time=1.6){$('#notice').textContent=s;message=time}
 function start(){
  dialog.close();mode='play';points=level=eaten=combo=form=timer=bounce=spawn=0
+ bag.length=0
  x=.5;target=null;drops=[];effects=[];keys.clear()
  say('스테이지 1');hud();chime([523,659,784,1047])
 }
@@ -126,7 +150,8 @@ function award(gain){
 }
 
 const reels=[...document.querySelectorAll('#reels div')]
-const symbols=['도넛','별 쿠키','케이크','트리 장식']
+// Four symbols per stage keep the match odds constant.
+const stageSymbols=[[4,7,5,9],[11,13,10,12],[16,17,18,14]]
 const button=$('#resume')
 function openBonus(){
  mode='bonus'
@@ -139,7 +164,7 @@ function openBonus(){
  $('#reward').innerHTML='같은 그림 2개는 <b>300점</b>, 3개는 <b>1,000점</b><br>모두 달라도 100점을 받아요'
  reels.forEach((reel,i)=>{
   reel.className=''
-  reel.innerHTML='<i data-symbol="'+i+'"></i>'
+  reel.replaceChildren(icon(stageSymbols[level][i]))
  })
  button.textContent='무료로 한 번 돌리기'
  button.onclick=spin
@@ -150,15 +175,15 @@ async function spin(){
  button.disabled=true
  button.textContent='돌아가는 중…'
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const symbols=stageSymbols[level]
  const result=reels.map(()=>Math.floor(Math.random()*symbols.length))
  await Promise.all(reels.map(async (reel,i)=>{
   const count=9+i*4
   const strip=document.createElement('div')
   strip.append(reel.firstElementChild)
   for(let j=1;j<=count;j++){
-   const icon=document.createElement('i')
-   icon.dataset.symbol=j===count?result[i]:(i+j)%symbols.length
-   strip.append(icon)
+   const index=j===count?result[i]:(i+j)%symbols.length
+   strip.append(icon(symbols[index]))
   }
   reel.append(strip)
   const end=-100*count
@@ -177,7 +202,7 @@ async function spin(){
  award(gain);hud()
  reels.forEach((reel,i)=>reel.classList.toggle('match',result.indexOf(result[i])!==result.lastIndexOf(result[i])))
  const headline=['','잭팟!','두 개 일치!','보너스!'][distinct]
- $('#reward').innerHTML='<strong>'+headline+' +'+gain.toLocaleString()+'점</strong><br>'+result.map(n=>symbols[n]).join(' · ')
+ $('#reward').innerHTML='<strong>'+headline+' +'+gain.toLocaleString()+'점</strong><br>'+result.map(n=>items[symbols[n]]).join(' · ')
  chime(distinct===1?[659,784,988,1318,1568]:[784,1047])
  button.textContent=level===goals.length-1?'최종 점수 보기':'다음 스테이지'
  button.onclick=finishBonus
@@ -205,8 +230,8 @@ function update(dt){
  if((message-=dt)<=0)say('',0)
  bounce=Math.max(0,bounce-dt)
  if((spawn-=dt)<=0){
-  drops.push({id:Math.random()<.13+level*.035&&eaten>0?8:3+Math.floor(Math.random()*5),x:.08+Math.random()*.84,y:-.06})
-  spawn=.87-level*.15
+  drops.push({id:Math.random()<.13+level*.035&&eaten>0?8:nextTreat(),x:.08+Math.random()*.84,y:-.06})
+  spawn=.77-level*.14
  }
  for(let i=drops.length-1;i>=0;i--){
   const d=drops[i];d.y+=dt*(.32+level*.08)
@@ -226,10 +251,10 @@ function title(t){
  const width=Math.min(w*.96,h*.69)
  const height=width*island.height/island.width
  const center=h*.505+Math.sin(t*1.5)*3
- const feet=center+height*.21
+ const feet=center+height*.26
  shadow(w/2,center+height*.49,width*.44)
  ctx.drawImage(island,(w-width)/2,center-height/2,width,height)
- const size=height*.74
+ const size=height*.81
  sprite(4,w/2-width*.215,center-height*.48+4*Math.sin(t*2),width*.113,-.32)
  sprite(7,w/2+width*.216,center-height*.48+4*Math.cos(t*2),width*.10,.22)
  shadow(w*.5,feet,size*.35)
@@ -244,12 +269,12 @@ function game(t){
  ctx.restore()
  for(const d of drops)sprite(d.id,d.x*w,d.y*h,unit*.53,.25*Math.sin(t*3+d.x*9))
  shadow(x*w,h*.963,unit*.53)
- sprite(form,x*w,h*.96-unit*(.55+.08*Math.sin(bounce*13)),unit*1.1,.07*Math.sin(t*7))
+ sprite(form,x*w,h*.96-unit*(.68+.08*Math.sin(bounce*13)),unit*1.36,.07*Math.sin(t*7))
  ctx.font='900 '+Math.min(24,w*.045)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round'
  function caption(str,px,py,color){
   ctx.strokeStyle='#ffffffed';ctx.strokeText(str,px,py);ctx.fillStyle=color;ctx.fillText(str,px,py)
  }
- if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.1,'#8645c8')
+ if(form)caption(Math.ceil(timer)+'초',x*w,h*.95-unit*1.36,'#8645c8')
  for(const e of effects){
   ctx.globalAlpha=Math.min(1,(.85-e.t)*3)
   caption(e.text,Math.max(90,Math.min(w-90,e.x*w)),h*.94-unit*1.6-e.t*90,e.bad?'#8645c8':'#1765cb')
@@ -272,4 +297,7 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([sheet.decode(),island.decode()]).then(()=>requestAnimationFrame(frame))
+Promise.all([sheet.decode(),ginger.decode(),island.decode()]).then(()=>{
+ for(const el of document.querySelectorAll('[data-icon]'))el.append(icon(Number(el.dataset.icon)))
+ requestAnimationFrame(frame)
+})

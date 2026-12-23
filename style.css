@@ -1,7 +1,7 @@
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 :root{--accent:#3478f6;--ink:#191f28;--bottom:max(3.4dvh,env(safe-area-inset-bottom));--top:max(3.5dvh,env(safe-area-inset-top))}
 body{margin:0;background:#b9eddf;color:var(--ink);font:600 16px "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.035em;overflow:hidden;touch-action:none;text-align:center}
-.scene,canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.scene,body>canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .scene{
  background:radial-gradient(ellipse at 50% 47%,#edfff4b0,transparent 64%),linear-gradient(#96dfd4,#c4f4df 57%,#a5e9d1);
 }
@@ -10,7 +10,7 @@ body{margin:0;background:#b9eddf;color:var(--ink);font:600 16px "Apple SD Gothic
 .scene::after{background:linear-gradient(transparent 68%,#b0ead5)}
 [data-stage="2"] .scene{filter:hue-rotate(-22deg)}
 [data-stage="3"] .scene{filter:hue-rotate(26deg)}
-canvas{pointer-events:auto}
+body>canvas{pointer-events:auto}
 header,nav,.pill,button,.hint div{display:flex;align-items:center;justify-content:center}
 header{position:fixed;top:var(--top);width:min(100% - 36px,680px);left:50%;translate:-50%;height:42px;pointer-events:none}
 nav{width:100%;justify-content:space-between}
@@ -23,7 +23,7 @@ svg{width:22px;height:22px}
 .pill{position:absolute;gap:6px;background:#173c49;color:white;font-size:14px;padding:7px 14px;border-radius:22px}
 .pill i{width:20px}
 [data-stage="0"] .pause,body:not([data-stage="0"]) .help{display:none}
-.mascot{width:74px;margin:0 auto 12px;background-position:2% 5.9%}
+.mascot{width:74px;margin:0 auto 12px}
 #bonus:not([hidden])~.mascot{display:none}
 [data-stage="0"] .pill{top:6.6dvh}
 h1{position:absolute;top:calc(var(--top) + 6.6dvh + 5.6dvh);width:100%;margin:0;font-size:clamp(22px,min(7.5vw,4.25dvh),40px);line-height:1.28;letter-spacing:-.055em;font-weight:800}
@@ -31,9 +31,8 @@ section{position:absolute;bottom:var(--bottom);width:min(100% - 32px,420px);left
 .hint{background:#ffffffd9;color:#404c5c;border-radius:18px;padding:clamp(10px,2dvh,20px) 5%;margin-bottom:1.6dvh;font-size:clamp(13px,3.85vw,16px)}
 .hint div{justify-content:flex-start;gap:12px}
 .hint div+div{margin-top:1dvh}
-i{display:block;width:clamp(20px,3.3dvh,30px);aspect-ratio:1;background:url(assets/friends.webp) 49% 55%/312% 312%;background-repeat:no-repeat}
-.cupcake{background-position:96% 99%}
-.star{background-position:48.5% 99%}
+i{display:block;width:clamp(20px,3.3dvh,30px);aspect-ratio:1}
+i canvas,#reels canvas{display:block;width:100%;height:100%}
 .start,#home{width:100%;height:clamp(46px,7.3dvh,60px);border-radius:16px;font-weight:700;font-size:17px}
 #status,#notice{position:absolute;left:50%;translate:-50%;white-space:nowrap}
 #status{top:54px;padding:10px 16px;background:#ffffffe6;border-radius:16px;width:min(68vw,320px);font-size:14px;text-align:left}
@@ -69,10 +68,7 @@ dialog:has(#bonus:not([hidden])){background:linear-gradient(#e4f5ff,#fff 78%)}
 #reels>div{flex:1;aspect-ratio:1;overflow:hidden;border-radius:14px;background:linear-gradient(#f0f6fc,white 30%,white 70%,#f0f6fc)}
 #reels .match{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffca42}
 #reels>div>div{height:100%}
-#reels i{width:100%;height:100%;transform:scale(.76);background-repeat:no-repeat}
-#reels [data-symbol="1"]{background-position:48.5% 99%}
-#reels [data-symbol="2"]{background-position:96% 54%}
-#reels [data-symbol="3"]{background-position:2% 55%}
+#reels canvas{transform:scale(.76)}
 #reward{font-size:clamp(13px,3.8vw,16px);color:#4e5968;line-height:1.65;margin-bottom:18px}
 #reward b,#reward strong{color:#2468d9}
 #reward strong{font-size:22px}
