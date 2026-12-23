@@ -1,0 +1,8 @@
+{
+  "name": "christmas-cookie",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "npm run build && cd dist && zip -qr -FS ../christmas-cookie.zip ."
+  }
+}
