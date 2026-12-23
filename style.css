@@ -1,0 +1,45 @@
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a1952;color:#fff9df;font:800 18px "Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;touch-action:none;text-align:center}
+.scene,canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{background:url(assets/village.webp) center/100% 100%;transition:filter 1s}
+canvas{pointer-events:auto}
+header,nav,.pill,button{display:flex;align-items:center;justify-content:center;gap:12px}
+header{position:fixed;inset: max(3.4vh,env(safe-area-inset-top)) 3vw auto;justify-content:space-between;pointer-events:none}
+button,.pill,#status{background:linear-gradient(#243975ef,#101946ed);border:2px solid #ffda88;border-radius:50px;box-shadow:inset 0 2px 3px #ffffff40,0 4px 0 #100e3a99,0 6px 14px #07112b55;color:inherit;font:inherit;height:52px}
+button{width:52px;cursor:pointer;pointer-events:auto;font-size:27px;transition:scale .16s}
+button:hover{scale:1.055}
+button:active{scale:.96}
+svg{width:25px;height:25px;filter:drop-shadow(0 2px 1px #45131866)}
+.pill{padding:0 21px;gap:10px;font-size:16px}
+b{color:#ffda73;font:bold 23px system-ui}
+main img{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:min(76vh,58vw);filter:drop-shadow(0 7px 9px #060d4977)}
+.start{margin:auto;width:min(300px,73vw);height:clamp(54px,8.6vh,80px);background:linear-gradient(#ff5d52,#ef1e31 52%,#ba071c);border:3px solid #ffe891;box-shadow:0 0 0 2px #98400e,0 6px 0 2px #871320,0 12px 18px #39103577,inset 0 3px 3px #fff8,inset 0 -4px 4px #9d001b;text-shadow:0 3px #9a091a;font-size:clamp(22px,3.5vh,32px);font-weight:1000}
+main .start,.hint,#notice,#status{position:absolute;left:50%;translate:-50% -50%;white-space:nowrap}
+main .start{top:84%}
+.hint{top:94%;font-size:clamp(13px,2vh,18px);color:#34305f;text-shadow:0 1px 3px white}
+#status{top:50%;padding:7px 22px;width:min(33vw,340px);font-size:15px}
+#count{color:#ffdc75;margin-left:12px}
+.track{height:7px;background:#080f36;border-radius:10px;margin-top:4px}
+#bar{height:100%;background:linear-gradient(#fff89a,#ffa514);border-radius:10px}
+#notice{top:25%;font-size:clamp(22px,4vw,40px);text-shadow:0 3px 2px #421759,0 0 20px #291763;pointer-events:none}
+dialog{width:min(400px,92vw);border:3px solid #ffdc88;border-radius:32px;background:linear-gradient(#263e83,#111c52);color:inherit;padding:26px 15px;box-shadow:0 10px 40px #030c3a}
+dialog::backdrop{background:#02092877;backdrop-filter:blur(5px)}
+h2{margin:0;color:#ffdf85}
+#details{margin:22px 0;line-height:1.75;font-size:16px}
+#home{background:none;border:0;box-shadow:none;width:auto;margin:16px auto 0;font-size:15px;height:32px}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){
+.scene{background-size:145% 100%;background-position:85% center}
+main img{width:min(94vw,55vh);top:27%}
+}
+@media(max-width:680px),(max-height:540px){
+button,.pill{height:40px;font-size:20px}
+button{width:40px}
+.pill{font-size:13px;padding:0 12px;gap:6px}
+b{font-size:18px}nav{gap:7px}
+svg{width:21px}
+#status{top:175%;width:210px;height:42px;padding:4px;font-size:13px}
+.start{height:max(38px,7vh)}
+dialog{padding:12px}#details{margin:12px 0;font-size:14px}
+}
+@media(max-height:540px){#status{top:50%}.hint{top:96%;font-size:11px}.start{font-size:18px}}
